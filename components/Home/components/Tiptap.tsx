@@ -30,6 +30,7 @@ const Tiptap: React.FC<TiptapProps> = ({ style }) => {
   const updateSync = useStore((state) => state.updateSync);
   const [noteContent, setNoteContent] = useState(content);
   const editor = useEditor({
+    immediatelyRender: false,
     editorProps: {
       attributes: {
         class: styles.ProseMirror,

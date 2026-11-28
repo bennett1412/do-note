@@ -35,10 +35,12 @@ const getURL = () => {
 };
 
 const signInWithGoogle = () => {
+	const redirectTo =
+		typeof window !== "undefined" ? `${window.location.origin}/` : getURL();
 	supabase.auth.signInWithOAuth({
 		provider: "google",
 		options: {
-			redirectTo: "https://do-note.vercel.app/",
+			redirectTo,
 		},
 	});
 };

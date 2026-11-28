@@ -22,7 +22,10 @@ const nextConfig = {
       },
     ]
   },
-  turbopack: {}
+  turbopack: {},
+  experimental: {
+    agentUpgrade: "security",
+  },
 }
 
 export default withPWA(nextConfig);
