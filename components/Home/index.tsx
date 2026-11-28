@@ -12,6 +12,7 @@ import Navbar from "../Common/Navbar";
 import { DotsLoader } from "../Common/Loader";
 import Head from "next/head";
 import { useSession } from "@/hooks/useSession";
+import { DEFAULT_NOTE_COLOR_ID } from "@/utils/common/noteColors";
 
 const Home: React.FC = () => {
   const { user } = useSession();
@@ -46,7 +47,7 @@ const Home: React.FC = () => {
           },
         ],
       }),
-      color: "var(--note-bg-dark-4)",
+      color: DEFAULT_NOTE_COLOR_ID,
     };
     // return;
     addMutate({

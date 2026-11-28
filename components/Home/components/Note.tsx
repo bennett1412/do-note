@@ -4,7 +4,7 @@ import Tiptap from "./Tiptap";
 import styles from "../styles/note.module.scss";
 import clsx from "clsx";
 import { IoClose } from "react-icons/io5";
-// import { colors } from "../../../utils/common/noteColors";
+import { DEFAULT_NOTE_COLOR_ID, getNoteColorValue, type NoteColorId } from "@/utils/common/noteColors";
 import { AnimatePresence, motion } from "framer-motion";
 import type { NoteContextType, NotesContextValue } from "@/types/Note";
 import Button from "@/components/Common/Button";
@@ -17,7 +17,7 @@ type NoteProps = {
 	content: string;
 	active: boolean;
 	fsId: string;
-	color: string;
+	color: NoteColorId;
 	setSelectedId: (id: string | null) => void;
 };
 
@@ -38,11 +38,12 @@ const Note: React.FC<NoteProps> = ({
 	const { updateNote } = useContext(NotesContext) as NotesContextValue;
 	const [editMode, setEditMode] = useState<boolean>(active);
 	const [title, setTitle] = useState<string>(note_title);
-	const [color, setColor] = useState<string>(
-		noteColor ?? "var(--note-bg-dark-4)",
+	const [color, setColor] = useState<NoteColorId>(
+		noteColor ?? DEFAULT_NOTE_COLOR_ID,
 	);
 	const ref = useRef<HTMLInputElement | null>(null);
 	const noteRef = useRef<HTMLDivElement | null>(null);
+	const noteColorValue = getNoteColorValue(color);
 	// const [inTransition, setInTransition] = useState<boolean>(false);
 	useEffect(() => {
 		const titleHandler = setTimeout(() => {
@@ -88,8 +89,8 @@ const Note: React.FC<NoteProps> = ({
 	//   return isDarkMode ? "var(--color-surface-200)" : "var(--color-primary-200)";
 	// };
 
-	const isNoteDarkThemed = (color: string): boolean => {
-		return /dark/i.test(color);
+	const isNoteDarkThemed = (color: NoteColorId): boolean => {
+		return /dark/i.test(getNoteColorValue(color));
 	};
 	// const handleAnimationStart = () => {
 	//   if(noteRef.current && editMode) noteRef.current.style.zIndex = '2'
@@ -126,7 +127,7 @@ const Note: React.FC<NoteProps> = ({
 						ref={noteRef}
 						layout
 						style={{
-							backgroundColor: color,
+							backgroundColor: noteColorValue,
 						}}
 						className={clsx({
 							[styles.note_container]: true,
@@ -142,7 +143,7 @@ const Note: React.FC<NoteProps> = ({
 						<motion.div
 							style={
 								{
-									"--note-bg": color,
+									"--note-bg": noteColorValue,
 									overFlowY: active ? "auto" : "clip",
 								} as CustomStyle
 							}

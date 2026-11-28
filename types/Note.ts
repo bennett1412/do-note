@@ -1,12 +1,13 @@
 import { UseMutateFunction } from '@tanstack/react-query';
 import { Editor } from '@tiptap/react';
 import { MouseEventHandler, MutableRefObject } from 'react';
+import type { NoteColorId } from '@/utils/common/noteColors';
 
 
 export interface NoteContent {
   note_title: string;
   note_content: string;
-  color: string;
+  color: NoteColorId;
   active?: boolean;
 }
 export interface Note extends NoteContent {
@@ -36,7 +37,7 @@ export type UpdateNoteFn = (noteId: string,
   newNote: {
     note_title?: string;
     note_content?: string;
-    color?: string;
+    color?: NoteColorId;
     active?: boolean;
   }) => Promise<void>;
 
@@ -56,10 +57,10 @@ export type NoteContextType = {
   content: string;
   editMode: boolean;
   fsId: string;
-  color: string;
+  color: NoteColorId;
   noteRef?: MutableRefObject<HTMLDivElement | null>;
   setEditMode: (state: boolean) => void;
-  setColor: (color: string) => void
+  setColor: (color: NoteColorId) => void
 };
 
 export type EditorContextType = {
