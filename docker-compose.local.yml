@@ -1,0 +1,40 @@
+# Local dry-run override for testing the full 3-container stack
+# (postgres + distroless go-api + caddy) against http://localhost:3000.
+#
+# Usage (from repo root):
+#   docker compose --env-file .env.docker.local -f docker-compose.yml -f docker-compose.local.yml up -d --build
+#
+# Notes:
+#   - Caddy still runs with the exact production Caddyfile, listening on plain HTTP (:80)
+#     mapped to http://127.0.0.1:8080 (no Let's Encrypt cert needed on localhost).
+#   - Postgres stays bound strictly to 127.0.0.1:5432.
+#   - The Go API stays private inside the Docker network (reached only via Caddy).
+
+services:
+  postgres:
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-donote}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdevpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-donote}
+    # Use a dedicated volume for the local Go dry run so any existing
+    # `pgdata` volume (e.g. from the old .NET schema) stays untouched,
+    # and 001_create_notes.sql initializes freshly just like on a new VPS.
+    volumes: !override
+      - pgdata_go_local:/var/lib/postgresql/data
+      - ./apps/go-api/migrations/001_create_notes.sql:/docker-entrypoint-initdb.d/001_create_notes.sql:ro
+
+  api:
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-donote}:${POSTGRES_PASSWORD:-localdevpassword}@postgres:5432/${POSTGRES_DB:-donote}?sslmode=disable
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001}
+
+  caddy:
+    ports: !override
+      - "127.0.0.1:8080:80"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:-:80}
+
+volumes:
+  pgdata_go_local:

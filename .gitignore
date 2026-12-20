@@ -24,8 +24,15 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# local env files
-.env*.local
+# env files (never commit secrets; commit *.env.example instead)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!.env.*.example
+!**/.env.example
+!**/.env.*.example
 
 # vercel
 .vercel
@@ -33,8 +40,14 @@ yarn-error.log*
 # IDE
 .idea/
 
-# old workspace
-apps/
+# old workspace directories (keep apps/go-api tracked)
+apps/web/
+apps/api-dotnet/
+
+# Go build artifacts
+apps/go-api/bin/
+apps/go-api/go-api
+apps/go-api/*.exe
 
 # logs
 *.log

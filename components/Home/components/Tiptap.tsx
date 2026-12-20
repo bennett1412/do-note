@@ -23,6 +23,20 @@ type TiptapProps = {
   style?: CustomStyle;
 };
 
+const parseEditorContent = (raw: string) => {
+  if (!raw) {
+    return { type: "doc", content: [{ type: "paragraph" }] };
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: raw }] }],
+    };
+  }
+};
+
 const Tiptap: React.FC<TiptapProps> = ({ style }) => {
   // function Tiptap({ style }: TiptapProps) {
   const { updateNote } = useContext(NotesContext) as NotesContextValue;
@@ -49,7 +63,7 @@ const Tiptap: React.FC<TiptapProps> = ({ style }) => {
       CopyToClipboardExtension,
     ],
     editable: false,
-    content: JSON.parse(noteContent),
+    content: parseEditorContent(noteContent),
     onUpdate: ({ editor }) => {
       setNoteContent(JSON.stringify(editor.getJSON()));
     },
