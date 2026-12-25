@@ -6,13 +6,25 @@ import {
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import Head from "next/head";
 import { SessionProvider } from "@/hooks/useSession";
 import { toast, Toaster } from "react-hot-toast";
 
 export default function App({ Component, pageProps }: AppProps) {
+  useEffect(() => {
+    if (
+      process.env.NODE_ENV === "production" &&
+      typeof window !== "undefined" &&
+      "serviceWorker" in navigator
+    ) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {
+        // Ignore SW registration failures (e.g. private browsing restrictions)
+      });
+    }
+  }, []);
+
   const queryClient = useRef(
     new QueryClient({
       queryCache: new QueryCache({
