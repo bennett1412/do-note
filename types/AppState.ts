@@ -1,4 +1,7 @@
 export interface AppState {
-  syncing: boolean;
-  updateSync: (b: boolean) => void
+  pendingEdits: number;
+  incrementPendingEdits: () => void;
+  decrementPendingEdits: () => void;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
 }

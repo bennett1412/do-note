@@ -9,18 +9,16 @@ export interface ButtonProps extends React.ComponentPropsWithoutRef<"button"> {
 
 const Button: FC<ButtonProps> = ({
 	children,
-	style,
 	className,
-	onClick,
-	disabled,
+	type = "button",
+	specialProp: _specialProp,
+	...rest
 }) => {
 	return (
 		<button
-			type="button"
-			disabled={disabled}
-			style={style}
+			type={type}
 			className={clsx(styles.button, className ?? "")}
-			onClick={onClick}
+			{...rest}
 		>
 			{children}
 		</button>

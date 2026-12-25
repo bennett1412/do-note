@@ -27,7 +27,7 @@
   justify-content: space-between;
   transition-property: background, color;
   transition-duration: 0.2s;
-  font-family: "Fire Mono", monospace;
+  font-family: "Fira Mono", monospace;
   z-index: 0;
 
   input[type="text"] {
@@ -49,7 +49,8 @@
       display: block;
       position: absolute;
       bottom: 0px;
-      transition: background 5s 2s;
+      pointer-events: none;
+      transition: background 0.2s;
       z-index: inherit;
     }
   }
@@ -59,9 +60,18 @@
     box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.75);
   }
 
+  .note_header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
   .title {
     font-size: x-large;
     height: 10%;
+    flex: 1;
+    min-width: 0;
     width: 100%;
     outline: none;
     border: none;
@@ -72,13 +82,21 @@
     transition-property: background, color;
     transition-duration: 0.2s;
     color: inherit;
+
+    &:disabled {
+      pointer-events: none;
+    }
   }
 
   .note_button {
-    position: relative;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    flex-shrink: 0;
     background-color: transparent;
     box-shadow: none;
     border-radius: 10px;
+    border: none;
 
     &:active {
       background: rgba(135, 141, 141, 0.441);
@@ -90,13 +108,8 @@
       border-radius: 10px;
     }
     svg {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      -ms-transform: translate(-50%, -50%);
-      transform: translate(-50%, -50%);
-      width: 1rem;
-      height: 1rem;
+      width: 1.25rem;
+      height: 1.25rem;
     }
   }
 
@@ -116,8 +129,13 @@
 // .in_transition {
 //   z-index: 1;
 // }
+.note_container.note_closing {
+  z-index: 30;
+}
+
 .note_container.note_active {
-  // z-index: 2;
+  box-sizing: border-box;
+  z-index: 40;
   width: 70vw;
   height: 70dvh;
   position: fixed;
@@ -129,24 +147,73 @@
   -webkit-box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.75);
   -moz-box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.75);
   box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.75);
-  // related to tiptap
+
+  .note_main {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .note_main::after {
+    display: none;
+  }
+
+  .note_header {
+    margin-bottom: 0.5rem;
+  }
+
+  .title {
+    height: auto;
+    margin-bottom: 0;
+  }
+
+  .editor {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scroll-padding-bottom: 1.5rem;
+  }
+
+  // Keep a single scroll container (.editor) so the bottom toolbar stays pinned
   .ProseMirror,
   .ProseMirror-focused {
-    height: 100%;
-    overflow-y: auto;
+    min-height: 100%;
+    height: auto;
+    overflow-y: visible;
+  }
+
+  .toolbar {
+    position: static;
+    flex-shrink: 0;
+    opacity: 1;
+    padding-top: 0.5rem;
+    margin-top: 0.25rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.2);
   }
 }
 
 @media screen and (max-width: 700px) {
   .note_container.note_active {
-    width: 90dvw;
-    height: 95dvh;
-    .editor {
-      height: 80dvh;
+    width: 100vw;
+    max-width: 100vw;
+    height: var(--visual-viewport-height, 100dvh);
+    top: var(--visual-viewport-top, 0px);
+    bottom: auto;
+    left: 0;
+    right: 0;
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    padding: max(0.75rem, env(safe-area-inset-top)) 0.85rem
+      max(0.75rem, env(safe-area-inset-bottom));
+
+    &[data-keyboard-open="true"] {
+      padding-bottom: 0.5rem;
     }
-  }
-  .toolbar {
-    position: sticky;
   }
 }
 .dull_background {
@@ -178,6 +245,12 @@
   opacity: 1;
 }
 
+// Read-only card preview skips offscreen paint/layout work without trapping fixed modals
+.preview {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 12rem;
+}
+
 // tiptap styles
 .editor {
   // @extend .masked-overflow;
@@ -186,33 +259,36 @@
   outline: none;
   border: none;
   position: relative;
-  // custom scrollbar
-  ::-webkit-scrollbar {
+  // custom scrollbar (applied directly to .editor, our single scroll container)
+  &::-webkit-scrollbar {
     width: 8px;
     height: 8px;
     border-radius: 30px;
-    position: relative;
-    z-index: 3;
   }
 
-  ::-webkit-scrollbar-thumb {
+  &::-webkit-scrollbar-thumb {
     background: rgba(139, 139, 139, 0.42);
     cursor: pointer;
     border-radius: 30px;
   }
 
-  ::-webkit-scrollbar-thumb:hover {
+  &::-webkit-scrollbar-thumb:hover {
     background-color: rgba(99, 99, 99, 0.676);
   }
 
-  ::-webkit-scrollbar-thumb:active {
+  &::-webkit-scrollbar-thumb:active {
     background-color: rgba(99, 99, 99);
   }
 
-  ::-webkit-scrollbar-track {
+  &::-webkit-scrollbar-track {
     background: transparent;
     cursor: pointer;
     border-radius: 30px;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(139, 139, 139, 0.42) transparent;
   }
 
   .ProseMirror,

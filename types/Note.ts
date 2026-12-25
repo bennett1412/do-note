@@ -1,8 +1,6 @@
-import { UseMutateFunction } from '@tanstack/react-query';
-import { Editor } from '@tiptap/react';
-import { MouseEventHandler, MutableRefObject } from 'react';
+import type { Editor } from '@tiptap/react';
+import type { MouseEventHandler, MutableRefObject } from 'react';
 import type { NoteColorId } from '@/utils/common/noteColors';
-
 
 export interface NoteContent {
   note_title: string;
@@ -10,14 +8,25 @@ export interface NoteContent {
   color: NoteColorId;
   active?: boolean;
 }
+
 export interface Note extends NoteContent {
   id: string;
+  /** Stable React key preserved when an optimistic temp ID swaps to a server ID */
+  clientId?: string;
 }
 
+export type NotePatch = {
+  note_title?: string;
+  note_content?: string;
+  color?: NoteColorId;
+  active?: boolean;
+};
+
 export type AddNoteParams = {
-  newNote: NoteContent,
-  creatorId: string | null
-}
+  newNote: NoteContent;
+  creatorId: string | null;
+  tempId?: string;
+};
 
 type cbFn = () => void;
 
@@ -28,28 +37,21 @@ export type AddNoteMutationParams = {
 };
 
 export type DeleteNoteMutationParams = {
-  creatorId: string | null,
-  successCb?: cbFn,
-  errorCb?: cbFn
-}
+  creatorId: string | null;
+  successCb?: cbFn;
+  errorCb?: cbFn;
+};
 
-export type UpdateNoteFn = (noteId: string,
-  newNote: {
-    note_title?: string;
-    note_content?: string;
-    color?: NoteColorId;
-    active?: boolean;
-  }) => Promise<void>;
+export type UpdateNoteFn = (noteId: string, newNote: NotePatch) => Promise<void>;
 
-
-export type DeleteMutation = UseMutateFunction<null, Error, string>;
+export type DeleteMutation = (noteId: string) => void;
 
 // might wanna change this to noteslist or notelist
 export type NotesContextValue = {
+  creatorId: string | null;
   addingNote: boolean;
   addNote: MouseEventHandler;
   deleteNote: DeleteMutation;
-  updateNote: UpdateNoteFn;
 };
 
 export type NoteContextType = {
@@ -60,9 +62,12 @@ export type NoteContextType = {
   color: NoteColorId;
   noteRef?: MutableRefObject<HTMLDivElement | null>;
   setEditMode: (state: boolean) => void;
-  setColor: (color: NoteColorId) => void
+  setColor: (color: NoteColorId) => void;
+  saveNote: (patch: NotePatch) => void;
+  openNote?: () => void;
+  focusEditorRef?: MutableRefObject<((pos?: "start" | "end") => void) | null>;
 };
 
 export type EditorContextType = {
-  editor: Editor | null
-}
+  editor: Editor | null;
+};

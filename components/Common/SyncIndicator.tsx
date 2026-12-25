@@ -1,12 +1,15 @@
 import React from "react";
 import { ColorRing } from "react-loader-spinner";
 import { BsCloudCheck } from "react-icons/bs";
+import { useIsMutating } from "@tanstack/react-query";
 import useStore from "@/hooks/useStore";
-import { AppState } from "@/types/AppState";
 
 const SyncIndicator = () => {
   const ringColor = "#939393c7";
-  const syncing = useStore((state) => state.syncing);
+  const pendingEdits = useStore((state) => state.pendingEdits);
+  const mutatingCount = useIsMutating({ mutationKey: ["notes"] });
+  const syncing = pendingEdits > 0 || mutatingCount > 0;
+
   return (
     <>
       {syncing ? (

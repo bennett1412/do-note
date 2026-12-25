@@ -1,15 +1,32 @@
 import "@/styles/globals.scss";
 import type { AppProps } from "next/app";
-import { Hydrate, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  HydrationBoundary,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import { useRef } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import Head from "next/head";
 import { SessionProvider } from "@/hooks/useSession";
-import { Toaster } from "react-hot-toast";
+import { toast, Toaster } from "react-hot-toast";
 
 export default function App({ Component, pageProps }: AppProps) {
   const queryClient = useRef(
     new QueryClient({
+      queryCache: new QueryCache({
+        onError: (_error, query) => {
+          if (typeof query.meta?.errorMessage === "string") {
+            toast.error(query.meta.errorMessage, {
+              id:
+                typeof query.meta?.errorId === "string"
+                  ? query.meta.errorId
+                  : undefined,
+            });
+          }
+        },
+      }),
       defaultOptions: {
         queries: {
           refetchOnWindowFocus: false, // default: true
@@ -24,7 +41,10 @@ export default function App({ Component, pageProps }: AppProps) {
       <QueryClientProvider client={queryClient.current}>
         <Head>
           <meta charSet="UTF-8" />
-          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+          />
           <meta name="msapplication-TileColor" content="#d7dede" />
           <meta
             name="msapplication-TileColor"
@@ -51,11 +71,11 @@ export default function App({ Component, pageProps }: AppProps) {
           />
           <meta name="twitter:creator" content="@MadavanaB" />
         </Head>
-        <Hydrate state={pageProps.dehydratedState}>
+        <HydrationBoundary state={pageProps.dehydratedState}>
           <Toaster />
           <Component {...pageProps} />
           <Analytics />
-        </Hydrate>
+        </HydrationBoundary>
       </QueryClientProvider>
     </SessionProvider>
   );

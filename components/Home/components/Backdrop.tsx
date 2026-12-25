@@ -1,17 +1,20 @@
 import { motion } from "framer-motion";
-import { ReactNode } from "react";
-import styles from '../styles/backdrop.module.scss';
+import styles from "../styles/backdrop.module.scss";
+
 type BackdropProps = {
-  // children: ReactNode,
-  onClick: () => void
-}
-const Backdrop = ({ onClick }:BackdropProps) => {
- 
+  onClick: () => void;
+};
+
+const Backdrop = ({ onClick }: BackdropProps) => {
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
       onClick={onClick}
       className={styles.backdrop}
-      />
+    />
   );
 };
 

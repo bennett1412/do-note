@@ -1,11 +1,12 @@
-import React, {  } from "react";
+import type React from "react";
+import { useCallback } from "react";
 import NotesList from "./components/NotesList";
 import { toast } from "react-hot-toast";
 
 import useAddNote from "@/hooks/useAddNote";
 import useGetNotes from "@/hooks/useGetNotes";
-import { updateNote } from "@/utils/supabase/db_operations";
-import { NoteContent } from "@/types/Note";
+import { createTempNoteId } from "@/hooks/noteTempIds";
+import type { NoteContent } from "@/types/Note";
 import useDeleteNote from "@/hooks/useDeleteNote";
 // import NotesLoader from "@/components/Common/NotesLoader";
 import Navbar from "../Common/Navbar";
@@ -19,24 +20,28 @@ const Home: React.FC = () => {
   const userId = user.id ?? null;
 
   const { data: notes, isLoading } = useGetNotes(userId);
-  const { mutate: addMutate, isLoading: addingNote } = useAddNote({
+  const handleAddError = useCallback(() => {
+    toast.error("Something went wrong please try later", {
+      id: "note-creation-error",
+    });
+  }, []);
+
+  const handleDeleteError = useCallback(() => {
+    toast.error("Deletion failed, pls try later", {
+      id: "delete-error",
+    });
+  }, []);
+
+  const { mutate: addMutate, isPending: addingNote } = useAddNote({
     creatorId: userId,
-    errorCb: () => {
-      toast.error("Something went wrong please try later", {
-        id: "note-creation-error",
-      });
-    },
+    errorCb: handleAddError,
   });
   const { mutate: deleteMutate } = useDeleteNote({
     creatorId: userId,
-    errorCb: () => {
-      toast.error("Deletion failed, pls try later", {
-        id: "delete-error",
-      });
-    },
+    errorCb: handleDeleteError,
   });
 
-  const handleAdd = async () => {
+  const handleAdd = useCallback(() => {
     const newNote: NoteContent = {
       note_title: "",
       note_content: JSON.stringify({
@@ -49,12 +54,12 @@ const Home: React.FC = () => {
       }),
       color: DEFAULT_NOTE_COLOR_ID,
     };
-    // return;
     addMutate({
-      newNote: newNote,
+      newNote,
       creatorId: userId,
+      tempId: createTempNoteId(),
     });
-  };
+  }, [addMutate, userId]);
 
   return (
     <>
@@ -66,8 +71,8 @@ const Home: React.FC = () => {
         <DotsLoader />
       ) : (
         <NotesList
+          creatorId={userId}
           addNote={handleAdd}
-          updateNote={updateNote}
           deleteNote={deleteMutate}
           addingNote={addingNote}
           notes={notes}

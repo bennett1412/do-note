@@ -8,7 +8,6 @@ import {
 import styles from "../styles/note.module.scss";
 import button from "@/components/Common/styles/button.module.scss";
 import { FiEdit3 } from "react-icons/fi";
-// import { TbPinned } from "react-icons/tb";
 import { BiCheck, BiCopy } from "react-icons/bi";
 import { MdOutlineDelete } from "react-icons/md";
 import ColorMenu from "@/components/Common/ColorMenu";
@@ -17,56 +16,52 @@ import type { NoteContextType, NotesContextValue } from "@/types/Note";
 import Button from "@/components/Common/Button";
 import { NoteContext } from "./Note";
 import { NotesContext } from "./NotesList";
+import copy from "copy-to-clipboard";
 import type { Editor } from "@tiptap/react";
 
 type BottomMenuProps = {
-	// setEditMode: (flag: boolean) => void;
-	// active: boolean;
-	// fsId: string;
-	// setColor: (colorIndex: number) => void;
-	// theme: string;
-	// deleteNote: DeleteMutation;
-	// isDeleting?: boolean;
-	editor: Editor | null;
+	editor?: Editor | null;
+	getText?: () => string;
 };
 
 const BottomMenu = memo(function BottomMenu({
 	editor,
+	getText,
 }: BottomMenuProps): JSX.Element {
 	const { deleteNote } = useContext(NotesContext) as NotesContextValue;
-	const { editMode, fsId, setEditMode, setColor } = useContext(
+	const { editMode, fsId, setEditMode, setColor, openNote } = useContext(
 		NoteContext,
 	) as NoteContextType;
 	const [copying, setCopying] = useState<boolean>(false);
-	const handleDelete = async () => {
-		const confirm = window.confirm(
-			"Are you sure you want to delete this note?",
-		);
-		if (confirm) {
-			deleteNote(fsId);
-		}
+
+	const handleDelete = () => {
+		deleteNote(fsId);
 	};
 
 	const handleCopy: EventHandler<SyntheticEvent> = (e) => {
+		e.stopPropagation();
 		setCopying(true);
-		editor?.chain().copyToClipboard();
+		if (editor && !editor.isDestroyed) {
+			editor.chain().copyToClipboard();
+		} else if (getText) {
+			copy(getText());
+		}
 		setTimeout(() => {
 			setCopying(false);
 		}, 500);
-		e.stopPropagation();
 	};
 
 	return (
-		// todo: update theme change to css var change
-
+		// Stop clicks inside the toolbar from bubbling up and opening the closed note card
 		<div
-			style={editMode ? { opacity: 1 } : {}}
-			className={clsx(styles.toolbar, styles.dark_toolbar && true)}
+			style={editMode ? { opacity: 1 } : undefined}
+			className={clsx(styles.toolbar)}
+			onClick={(e) => e.stopPropagation()}
 		>
 			<ColorMenu setColor={setColor} />
 			<Button
 				title="edit note"
-				onClick={() => setEditMode(true)}
+				onClick={() => (openNote ? openNote() : setEditMode(true))}
 				className={button.toolbar_button}
 			>
 				<FiEdit3 />
@@ -74,7 +69,7 @@ const BottomMenu = memo(function BottomMenu({
 			<Button
 				title="copy note content"
 				onClick={handleCopy}
-				style={copying ? { background: "green" } : {}}
+				style={copying ? { background: "green" } : undefined}
 				className={button.toolbar_button}
 			>
 				{copying ? (
@@ -83,17 +78,13 @@ const BottomMenu = memo(function BottomMenu({
 					<BiCopy />
 				)}
 			</Button>
-			{editMode && (
-				<>
-					<Button
-						title="delete note"
-						onClick={handleDelete}
-						className={button.toolbar_button}
-					>
-						<MdOutlineDelete />
-					</Button>
-				</>
-			)}
+			<Button
+				title="delete note"
+				onClick={handleDelete}
+				className={button.toolbar_button}
+			>
+				<MdOutlineDelete />
+			</Button>
 		</div>
 	);
 });
